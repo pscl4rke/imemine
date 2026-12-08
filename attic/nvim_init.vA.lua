@@ -54,6 +54,10 @@ vim.cmd [[
     map <F1> <ESC>
 ]]
 
+vim.cmd [[
+    autocmd FileType css setlocal iskeyword-=-
+]]
+
 -- Possibilities:
 --  I don't use marks, so "m" and "'" could be rebound for other actions
 
