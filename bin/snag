@@ -16,6 +16,10 @@ class ConfigError(RuntimeError):
     pass
 
 
+class Unchanged(Exception):
+    pass
+
+
 def random_code(length):
     chars = "0123456789abcdefghijklmnopqrstuvwxyz"
     return "".join(random.choice(chars) for i in range(length))
@@ -103,14 +107,16 @@ class SshSource:
         return subprocess.check_output(args)
 
 
-class PostProcessor:
+class ShellPostProcessor:
 
     def __init__(self, shell):
         self.shell = shell
 
-    def filter(self, original):
-        p = subprocess.Popen(self.shell, shell=True,
-                stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    def filter(self, destination, original):
+        p = subprocess.Popen(
+            self.shell, shell=True,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        )
         stdout, _ = p.communicate(original)
         p.wait()
         if p.poll() != 0:
@@ -201,7 +207,7 @@ class Snagger:
             return
         if line.startswith("!postprocessor "):
             name, shell = line[15:].split(None, 1)
-            self.postprocessors[name] = PostProcessor(shell)
+            self.postprocessors[name] = ShellPostProcessor(shell)
             return
         if line.startswith("!run "):
             self.run(line[5:])
@@ -244,10 +250,12 @@ class Snagger:
             self.info("Snagging %s..." % destination)
             output = self.current_source.pull(shell_cmd)
             for postprocessor in postprocessors:
-                output = postprocessor.filter(output)
+                output = postprocessor.filter(destination, output)
             # Note that we only overwrite the file if the cmd worked
             with open(destination, "wb") as destfile:
                 destfile.write(output)
+        except Unchanged:
+            pass
         except subprocess.CalledProcessError as exc:
             # Note that filters can throw errors too
             self.warning("Running %s failed with exit code %r" %
