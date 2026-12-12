@@ -20,12 +20,12 @@ class Unchanged(Exception):
     pass
 
 
-def random_code(length):
+def random_code(length: int) -> str:
     chars = "0123456789abcdefghijklmnopqrstuvwxyz"
     return "".join(random.choice(chars) for i in range(length))
 
 
-def subst(template, context):
+def subst(template: str, context: dict[str, str]) -> str:
     for key, value in context.items():
         template = template.replace("[snag:%s]" % key, value)
     if "[snag:" in template:
@@ -33,7 +33,7 @@ def subst(template, context):
     return template
 
 
-def shell():
+def shell() -> str:
     # subprocess.py hardcodes "/bin/sh" and ignores $SHELL
     return os.environ.get("SHELL") or "/bin/sh"  # could also use shutil.which
 
@@ -136,15 +136,15 @@ class Snagger:
     def __init__(self):
         self.destdir = "."
 
-    def info(self, message):
+    def info(self, message: str) -> None:
         sys.stdout.write("%s\n" % message)
         sys.stdout.flush()
 
-    def warning(self, message):
+    def warning(self, message: str) -> None:
         sys.stdout.write("[WARNING] %s\n" % message)
         sys.stdout.flush()
 
-    def error(self, message):
+    def error(self, message: str) -> None:
         sys.stdout.write("[ERROR] %s\n" % message)
         sys.stdout.flush()
 
